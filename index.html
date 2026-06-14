@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深圳社保成本优化看板</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#e8eef6;color:#1e293b;min-height:100vh}
+.ct{max-width:1200px;margin:0 auto;padding:32px 24px}
+
+/* Title */
+.title{text-align:center;margin-bottom:36px;background:linear-gradient(135deg,#1a365d 0%,#2563a8 100%);padding:36px 32px;border-radius:14px}
+.title h1{font-size:30px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:2px}
+.title p{font-size:14px;color:rgba(255,255,255,.75)}
+
+/* Four baseline cards */
+.baselines{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:32px}
+.bl-card{background:#fff;border-radius:14px;padding:22px 18px;text-align:center;position:relative;border:2px solid #d0dae8;box-shadow:0 2px 8px rgba(26,54,93,.06)}
+.bl-card .tag{font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;display:inline-block;margin-bottom:12px}
+.bl-card .cost{font-size:30px;font-weight:800;margin-bottom:4px}
+.bl-card .cost-sub{font-size:12px;color:#64748b}
+.bl-card .desc{font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.5}
+.bl-card.red{border-color:#c0392b}.bl-card.red .tag{background:#fde8e8;color:#c0392b}.bl-card.red .cost{color:#c0392b}
+.bl-card.blue{border-color:#2563a8}.bl-card.blue .tag{background:#e0edfa;color:#1a365d}.bl-card.blue .cost{color:#2563a8}
+.bl-card.green{border-color:#1a8a5c}.bl-card.green .tag{background:#e0f5ec;color:#1a8a5c}.bl-card.green .cost{color:#1a8a5c}
+.bl-card.gold{border-color:#d4930a}.bl-card.gold .tag{background:#fef3cd;color:#92600a}.bl-card.gold .cost{color:#d4930a}
+
+/* Savings strip */
+.save-strip{display:flex;justify-content:center;gap:36px;margin-bottom:32px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 2px 8px rgba(26,54,93,.06)}
+.save-item{text-align:center}
+.save-item .num{font-size:26px;font-weight:800;color:#1a8a5c}
+.save-item .lb{font-size:12px;color:#64748b;margin-top:2px}
+
+/* Divider */
+.divider{text-align:center;margin:36px 0 28px;position:relative}
+.divider::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,#2563a8,transparent)}
+.divider span{position:relative;background:#e8eef6;padding:0 24px;font-size:16px;font-weight:700;color:#1a365d}
+
+/* Top 3 cards */
+.top3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:36px}
+.t3-card{background:#fff;border-radius:14px;padding:26px;position:relative;overflow:hidden;border:2px solid #d0dae8;box-shadow:0 2px 12px rgba(26,54,93,.08)}
+.t3-card.c1{border-color:#d4930a;box-shadow:0 4px 20px rgba(212,147,10,.15)}
+.t3-card.c2{border-color:#6b7fa3;box-shadow:0 4px 16px rgba(107,127,163,.12)}
+.t3-card.c3{border-color:#8b5e34;box-shadow:0 4px 16px rgba(139,94,52,.1)}
+.t3-card .rank{position:absolute;top:0;right:0;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;border-radius:0 12px 0 14px}
+.t3-card.c1 .rank{background:linear-gradient(135deg,#d4930a,#b87d08);color:#fff}
+.t3-card.c2 .rank{background:linear-gradient(135deg,#6b7fa3,#4a5f7a);color:#fff}
+.t3-card.c3 .rank{background:linear-gradient(135deg,#8b5e34,#6d4828);color:#fff}
+.t3-card .name{font-size:19px;font-weight:700;color:#1a365d;margin-bottom:4px}
+.t3-card .sub{font-size:12px;color:#64748b;margin-bottom:18px}
+.t3-card .big{font-size:38px;font-weight:900;margin-bottom:2px}
+.t3-card .big.g{color:#1a8a5c}
+.t3-card .pct{font-size:15px;font-weight:600;margin-bottom:18px}
+.t3-card .detail{border-top:1px solid #e2e8f0;padding-top:14px}
+.t3-card .row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+.t3-card .row .k{color:#64748b}
+.t3-card .row .v{font-weight:600;color:#1e293b}
+.t3-card .row .v.gr{color:#1a8a5c}
+.t3-card .row .v.yl{color:#d4930a}
+.t3-card .month-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:14px}
+.t3-card .mb{height:28px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;color:#fff}
+.t3-card .mb.hi{background:#c0392b}.t3-card .mb.lo{background:#1a8a5c}.t3-card .mb.nm{background:#d0dae8;color:#64748b}
+
+/* Waterfall */
+.waterfall{background:#fff;border-radius:14px;padding:28px;margin-bottom:36px;border:1px solid #d0dae8;box-shadow:0 2px 8px rgba(26,54,93,.06)}
+.waterfall h3{font-size:16px;font-weight:700;color:#1a365d;margin-bottom:20px;padding-left:12px;border-left:4px solid #2563a8}
+.wf-row{display:flex;align-items:center;margin-bottom:12px}
+.wf-label{width:180px;font-size:13px;color:#475569;text-align:right;padding-right:16px;flex-shrink:0}
+.wf-bar-wrap{flex:1;position:relative;height:36px}
+.wf-bar{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:700;color:#fff;position:absolute;top:0}
+.wf-val{position:absolute;right:-140px;top:50%;transform:translateY(-50%);font-size:13px;color:#475569;width:130px;white-space:nowrap}
+
+/* Summary table */
+.sum-tbl{background:#fff;border-radius:14px;padding:28px;margin-bottom:36px;border:1px solid #d0dae8;box-shadow:0 2px 8px rgba(26,54,93,.06);overflow-x:auto}
+.sum-tbl h3{font-size:16px;font-weight:700;color:#1a365d;margin-bottom:16px;padding-left:12px;border-left:4px solid #2563a8}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#1a365d;color:#fff;padding:10px 12px;text-align:center;font-weight:600;white-space:nowrap}
+th:first-child{text-align:left;padding-left:16px;border-radius:8px 0 0 0}
+th:last-child{border-radius:0 8px 0 0}
+td{padding:9px 12px;text-align:center;border-bottom:1px solid #e8eef6;color:#334155}
+td:first-child{text-align:left;padding-left:16px;font-weight:600;color:#1a365d}
+tr:nth-child(even){background:#f0f4f8}
+tr.highlight{background:#e0f5ec!important}
+tr.highlight td{color:#1a8a5c;font-weight:700}
+tr.base-row{background:#fef8e7!important}
+tr.base-row td{color:#92600a}
+
+/* Notes */
+.notes{background:#fff;border-radius:14px;padding:22px 26px;border:1px solid #d0dae8;box-shadow:0 2px 8px rgba(26,54,93,.06)}
+.notes h3{font-size:14px;font-weight:700;color:#1a365d;margin-bottom:10px}
+.notes p{font-size:12px;color:#64748b;line-height:1.7;margin-bottom:4px}
+
+@media(max-width:900px){
+  .ct{padding:16px 12px}
+  .title{padding:24px 16px;margin-bottom:20px;border-radius:10px}
+  .title h1{font-size:20px;letter-spacing:1px}
+  .title p{font-size:11px}
+  .baselines{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .bl-card{padding:16px 12px;border-radius:10px}
+  .bl-card .tag{font-size:10px;padding:3px 10px;margin-bottom:8px}
+  .bl-card .cost{font-size:22px}
+  .bl-card .cost-sub{font-size:10px}
+  .bl-card .desc{font-size:10px;margin-top:6px}
+  .save-strip{gap:16px;padding:14px 12px;margin-bottom:20px;border-radius:10px}
+  .save-item .num{font-size:20px}
+  .save-item .lb{font-size:10px}
+  .divider{margin:24px 0 18px}
+  .divider span{font-size:14px;padding:0 16px}
+  .top3{grid-template-columns:1fr;gap:14px;margin-bottom:24px}
+  .t3-card{padding:20px;border-radius:10px}
+  .t3-card .name{font-size:17px}
+  .t3-card .big{font-size:32px}
+  .t3-card .rank{width:48px;height:48px;font-size:22px}
+  .waterfall{padding:18px;border-radius:10px;margin-bottom:24px}
+  .waterfall h3{font-size:14px;margin-bottom:14px}
+  .wf-label{width:120px;font-size:11px}
+  .wf-bar{font-size:11px;padding:0 8px}
+  .wf-val{font-size:11px;right:-100px;width:95px}
+  .sum-tbl{padding:16px;border-radius:10px;margin-bottom:24px}
+  .sum-tbl h3{font-size:14px;margin-bottom:12px}
+  table{font-size:11px}
+  th{padding:8px 6px;font-size:10px}
+  td{padding:7px 6px;font-size:11px}
+  .notes{padding:16px;border-radius:10px}
+  .notes h3{font-size:13px}
+  .notes p{font-size:11px}
+}
+@media(max-width:480px){
+  .ct{padding:12px 8px}
+  .title h1{font-size:17px}
+  .baselines{grid-template-columns:1fr;gap:8px;margin-bottom:16px}
+  .bl-card .cost{font-size:26px}
+  .save-strip{gap:10px;padding:12px 8px}
+  .save-item .num{font-size:18px}
+  .wf-label{width:90px;font-size:10px}
+  .wf-val{font-size:10px;right:-80px;width:76px}
+  .wf-bar-wrap{height:30px}
+  th:first-child,td:first-child{padding-left:8px}
+}
+</style>
+</head>
+<body>
+<div class="ct">
+
+<div class="title">
+  <h1>深圳社保公司成本优化测算看板</h1>
+  <p>2,565名深圳在职员工 | 2,300人参与优化（月薪≤3万）| 平均月薪 17,651 元</p>
+</div>
+
+<!-- ═══════════════ PART 1: 三层成本基准 ═══════════════ -->
+<div class="baselines">
+  <div class="bl-card red">
+    <div class="tag">基准线</div>
+    <div class="cost">1.18 亿</div>
+    <div class="cost-sub">117,655,940 元/年</div>
+    <div class="desc">按 100% 工资缴纳社保（仅公司）<br>无任何优化</div>
+  </div>
+  <div class="bl-card blue">
+    <div class="tag">深圳 78% 规则</div>
+    <div class="cost">9,333 万</div>
+    <div class="cost-sub">93,330,292 元/年</div>
+    <div class="desc">社保仅按工资的 78% 缴纳<br>尚未拆分薪资结构</div>
+  </div>
+  <div class="bl-card green">
+    <div class="tag">缴纳下限</div>
+    <div class="cost">1,609 万</div>
+    <div class="cost-sub">16,089,937 元/年</div>
+    <div class="desc">全员按深圳最低基数 2,360 元<br>理论最低成本</div>
+  </div>
+  <div class="bl-card gold">
+    <div class="tag">最优方案</div>
+    <div class="cost">7,671 万</div>
+    <div class="cost-sub">76,706,802 元/年</div>
+    <div class="desc">78% 规则 + 30%半年度拆分<br>双重优化叠加</div>
+  </div>
+</div>
+
+<!-- Savings strip -->
+<div class="save-strip">
+  <div class="save-item">
+    <div class="num">2,433 万</div>
+    <div class="lb">78%规则本身节省 (20.68%)</div>
+  </div>
+  <div class="save-item">
+    <div class="num" style="color:#d4930a">1,662 万</div>
+    <div class="lb">最佳拆分方案再省 (17.81%)</div>
+  </div>
+  <div class="save-item">
+    <div class="num" style="color:#c0392b;font-size:32px">4,095 万</div>
+    <div class="lb">总节省 vs 100%基准 (34.80%)</div>
+  </div>
+  <div class="save-item">
+    <div class="num" style="color:#2563a8">6,062 万</div>
+    <div class="lb">最优方案 vs 缴纳下限差距</div>
+  </div>
+</div>
+
+<!-- ═══════════════ PART 2: TOP 3 ═══════════════ -->
+<div class="divider"><span>TOP 3 最优方案</span></div>
+
+<div class="top3" id="top3"></div>
+
+<!-- ═══════════════ Waterfall ═══════════════ -->
+<div class="waterfall">
+  <h3>成本递减瀑布图</h3>
+  <div id="wf"></div>
+</div>
+
+<!-- ═══════════════ Full table ═══════════════ -->
+<div class="sum-tbl">
+  <h3>全部方案成本汇总</h3>
+  <table id="tbl"></table>
+</div>
+
+<div class="notes">
+  <h3>数据说明</h3>
+  <p>1. 社保费率（仅公司）：养老16% + 医疗5% + 失业0.7% + 生育0.45% = 合计22.15%</p>
+  <p>2. 缴纳基数：按工资的78%计算，再封顶托底（上限36,549元，下限2,360元）</p>
+  <p>3. 缴纳下限成本：假设全员按深圳最低基数2,360元/月缴纳，为理论最低值</p>
+  <p>4. 薪资拆分规则：月薪>3万的265人不参与拆分，≤3万的2,300人按方案拆分</p>
+  <p>5. 每月社保基数 = 上月实际发放工资 x 78%（封顶托底后）</p>
+  <p>6. 此测算仅考虑公司侧社保成本，不含个人缴纳部分</p>
+</div>
+
+</div>
+
+<script>
+const OF=117655940, O78=93330292;
+const TOP=[
+  {n:'30% 半年度',r:30,f:'半年度',c:76706802,
+   mb:[26298195,18378821,18378821,18378821,18378821,18378821,26298195,18378821,18378821,18378821,18378821,18378821],
+   cls:'c1'},
+  {n:'20% 半年度',r:20,f:'半年度',c:82245099,
+   mb:[25521359,20240905,20240905,20240905,20240905,20240905,25521359,20240905,20240905,20240905,20240905,20240905],
+   cls:'c2'},
+  {n:'30% 季度',r:30,f:'季度',c:86085109,
+   mb:[28635812,18378821,18378821,28635812,18378821,18378821,28635812,18378821,18378821,28635812,18378821,18378821],
+   cls:'c3'},
+];
+
+const ALL=[
+  {n:'10% 季度',r:10,f:'季度',c:90911678},
+  {n:'20% 季度',r:20,f:'季度',c:88495837},
+  {n:'30% 季度',r:30,f:'季度',c:86085109},
+  {n:'10% 半年度',r:10,f:'半年度',c:87786240},
+  {n:'20% 半年度',r:20,f:'半年度',c:82245099},
+  {n:'30% 半年度',r:30,f:'半年度',c:76706802},
+];
+
+const fmt=n=>n.toLocaleString('zh-CN');
+const fW=n=>(n/10000).toFixed(0);
+const pc=n=>(n*100).toFixed(2)+'%';
+const OMB=23967718;
+
+// TOP 3 cards
+const t3c=document.getElementById('top3');
+TOP.forEach((s,i)=>{
+  const sv78=O78-s.c, sp78=sv78/O78;
+  const svFull=OF-s.c, spFull=svFull/OF;
+  let monthHtml='';
+  for(let m=0;m<12;m++){
+    const v=s.mb[m];
+    const cls=v>OMB?'hi':v<OMB?'lo':'nm';
+    monthHtml+=`<div class="mb ${cls}">${m+1}</div>`;
+  }
+  t3c.innerHTML+=`
+  <div class="t3-card ${s.cls}">
+    <div class="rank">#${i+1}</div>
+    <div class="name">${s.n}</div>
+    <div class="sub">78%缴纳 + 薪资拆分${s.r}% | ${s.f}集中发放</div>
+    <div class="big g">-${fW(sv78)}万</div>
+    <div class="pct" style="color:${i===0?'#d4930a':i===1?'#6b7fa3':'#8b5e34'}">vs 78%基准节省 ${pc(sp78)}</div>
+    <div class="detail">
+      <div class="row"><span class="k">优化后年度公司成本</span><span class="v">${fW(s.c)} 万</span></div>
+      <div class="row"><span class="k">vs 原100%总节省</span><span class="v yl">${fW(svFull)} 万 (${pc(spFull)})</span></div>
+      <div class="row"><span class="k">月均节省</span><span class="v gr">${fW(sv78/12)} 万</span></div>
+    </div>
+    <div style="margin-top:14px">
+      <div style="font-size:11px;color:#64748b;margin-bottom:4px">月度基数分布（<span style="color:#1a8a5c">绿</span>=降低 <span style="color:#c0392b">红</span>=升高）</div>
+      <div class="month-grid">${monthHtml}</div>
+    </div>
+  </div>`;
+});
+
+// Waterfall
+const wf=document.getElementById('wf');
+const maxW=OF;
+const wfData=[
+  {label:'100%工资基准',val:OF,color:'#c0392b',pct:'100%'},
+  {label:'→ 78%规则',val:O78,color:'#2563a8',pct:pc(O78/OF)},
+  {label:'→ +10%半年度',val:87786240,color:'#3578c4',pct:pc(87786240/OF)},
+  {label:'→ +30%季度',val:86085109,color:'#4a8fd4',pct:pc(86085109/OF)},
+  {label:'→ +20%半年度',val:82245099,color:'#5ea3b8',pct:pc(82245099/OF)},
+  {label:'→ +30%半年度',val:76706802,color:'#1a8a5c',pct:pc(76706802/OF)},
+  {label:'缴纳下限（2,360元）',val:16089937,color:'#64748b',pct:pc(16089937/OF)},
+];
+wfData.forEach(d=>{
+  const w=(d.val/maxW*100).toFixed(1);
+  wf.innerHTML+=`<div class="wf-row">
+    <div class="wf-label">${d.label}</div>
+    <div class="wf-bar-wrap">
+      <div class="wf-bar" style="width:${w}%;background:${d.color}">${fW(d.val)}万</div>
+      <div class="wf-val">${d.pct}</div>
+    </div>
+  </div>`;
+});
+
+// Summary table
+const tbl=document.getElementById('tbl');
+let h='<thead><tr><th style="text-align:left;padding-left:16px">方案</th><th>发放频率</th><th>年度公司成本</th><th>vs 78%基准节省</th><th>节省比例</th><th>vs 100%总节省</th><th>总节省比例</th></tr></thead><tbody>';
+h+='<tr class="base-row"><td>100%工资（无优化）</td><td>-</td><td style="color:#c0392b;font-weight:700">'+fmt(OF)+'</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>';
+h+='<tr class="base-row"><td>78%工资（不拆分）</td><td>-</td><td>'+fmt(O78)+'</td><td>-</td><td>-</td><td style="color:#1a8a5c">'+fmt(OF-O78)+'</td><td style="color:#1a8a5c">'+pc((OF-O78)/OF)+'</td></tr>';
+h+='<tr class="base-row"><td>缴纳下限（2,360元）</td><td>-</td><td style="color:#2563a8;font-weight:700">'+fmt(16089937)+'</td><td>-</td><td>-</td><td style="color:#1a8a5c">'+fmt(OF-16089937)+'</td><td style="color:#1a8a5c">'+pc((OF-16089937)/OF)+'</td></tr>';
+
+const sorted=[...ALL].sort((a,b)=>a.c-b.c);
+sorted.forEach(s=>{
+  const sv78=O78-s.c,sp78=sv78/O78,svF=OF-s.c,spF=svF/OF;
+  const isTop3=TOP.some(t=>t.n===s.n);
+  h+=`<tr${isTop3?' class="highlight"':''}><td>${s.n}${isTop3?' ★':''}</td><td>${s.f}</td>`;
+  h+=`<td>${fmt(s.c)}</td>`;
+  h+=`<td style="color:#1a8a5c">${fmt(sv78)}</td><td style="color:#1a8a5c">${pc(sp78)}</td>`;
+  h+=`<td style="color:#1a8a5c">${fmt(svF)}</td><td style="color:#1a8a5c">${pc(spF)}</td></tr>`;
+});
+h+='</tbody>';
+tbl.innerHTML=h;
+</script>
+</body>
+</html>
